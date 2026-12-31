@@ -76,6 +76,11 @@ class DistributionContractTests(unittest.TestCase):
         self.assertLessEqual(len(text.splitlines()), 50)
         for anchor in (
             "默认按本地、单用户、低风险项目处理",
+            "未经明确授权不写长期记忆",
+            "真实外部写入",
+            "项目间不继承",
+            "权限不随模型改变",
+            "不要为普通任务自动安装 Skill、启用 MCP",
             "new-project-memory-bootstrap",
             "project-memory",
             "production-release-gate",

@@ -82,7 +82,92 @@ class ActivateUserEntryTests(unittest.TestCase):
 
             self.assertEqual(result.returncode, 0, result.stdout)
             expected = (ROOT / "adapters/codex/global-AGENTS.zh-CN.md").read_text(encoding="utf-8")
-            self.assertEqual((home / ".codex/AGENTS.md").read_text(encoding="utf-8"), expected)
+            actual = (home / ".codex/AGENTS.md").read_text(encoding="utf-8")
+            self.assertNotIn("reference-first-project-scout", actual)
+            self.assertEqual(
+                actual.splitlines(),
+                [
+                    line
+                    for line in expected.splitlines()
+                    if "reference-first-project-scout" not in line
+                ],
+            )
+
+    def test_repair_moved_checkout_preserves_custom_bootstrap_and_config(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary)
+            command = home / ".local/bin/meminit"
+            scout = home / ".agents/skills/reference-first-project-scout"
+            bootstrap = scout.parent / "new-project-memory-bootstrap/SKILL.md"
+            config = home / ".codex/config.toml"
+            agents = home / ".codex/AGENTS.md"
+            for path in (command, scout, bootstrap, config):
+                path.parent.mkdir(parents=True, exist_ok=True)
+            command.symlink_to(home / "old/bin/meminit")
+            scout.symlink_to(home / "old/skills" / scout.name)
+            bootstrap.write_text("local changes", encoding="utf-8")
+            config.write_text("[mcp_servers.sample]\nenabled = false\n", encoding="utf-8")
+            agents.write_text("custom reference-first-project-scout rule", encoding="utf-8")
+            original = {f: f.read_bytes() for f in (bootstrap, config, agents)}
+            args = ("--with-reference-scout", "--repair-broken-links")
+            self.assertEqual(run(home, "--with-reference-scout", "--apply").returncode, 2)
+            preview = run(home, *args)
+            self.assertEqual(preview.returncode, 0, preview.stdout)
+            self.assertIn("repair meminit", preview.stdout)
+            self.assertIn("bootstrap content differs", preview.stdout)
+            self.assertFalse(command.exists())
+            self.assertFalse(scout.exists())
+            for _ in range(2):
+                result = run(home, *args, "--apply")
+                self.assertEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(command.resolve(), ROOT / "bin/meminit")
+                self.assertEqual(scout.resolve(), ROOT / "skills" / scout.name)
+                self.assertEqual({f: f.read_bytes() for f in original}, original)
+            project = home / "demo"
+            project.mkdir()
+            preview = subprocess.run([str(command), str(project), "demo"], capture_output=True)
+            self.assertEqual(preview.returncode, 0, preview.stdout)
+            self.assertFalse(any(project.iterdir()))
+
+    def test_repair_refuses_unrelated_files_and_links(self) -> None:
+        for kind in ("file", "live", "unrelated", "linked-skill"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temporary:
+                home = Path(temporary)
+                command = home / ".local/bin/meminit"
+                command.parent.mkdir(parents=True)
+                other = home / "custom/bin/meminit"
+                other.parent.mkdir(parents=True)
+                other.write_text("mine", encoding="utf-8")
+                if kind == "file":
+                    command.write_text("mine", encoding="utf-8")
+                elif kind == "live":
+                    command.symlink_to(other)
+                elif kind == "unrelated":
+                    command.symlink_to(home / "missing")
+                else:
+                    skill = home / ".agents/skills/new-project-memory-bootstrap/SKILL.md"
+                    skill.parent.mkdir(parents=True)
+                    skill.symlink_to(other)
+                result = run(home, "--repair-broken-links", "--apply")
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertEqual(other.read_text(encoding="utf-8"), "mine")
+                if kind == "linked-skill":
+                    self.assertFalse(command.exists())
+                elif kind == "unrelated":
+                    self.assertEqual(command.readlink(), home / "missing")
+                else:
+                    self.assertEqual(command.read_text(encoding="utf-8"), "mine")
+
+    def test_fresh_scout_route_matches_installed_skill(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary)
+            result = run(home, "--with-global-agents", "--with-reference-scout", "--apply")
+            self.assertEqual(result.returncode, 0, result.stdout)
+            agents = (home / ".codex/AGENTS.md").read_text(encoding="utf-8")
+            self.assertEqual(agents.count("reference-first-project-scout"), 1)
+            self.assertTrue(
+                (home / ".agents/skills/reference-first-project-scout/SKILL.md").is_file()
+            )
 
     def test_scout_dry_run_is_zero_write(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

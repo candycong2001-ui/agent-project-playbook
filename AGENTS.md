@@ -12,6 +12,7 @@
 - Keep platform-specific behavior in explicit adapters.
 - Never publish personal paths, credentials, project memories, private logs, or another project's state.
 - Treat examples as examples, not inherited project facts.
+- Test user entries in a temporary home. Keep personal rules, local Skills and MCP settings outside the distribution. Use synthetic connection data in tests.
 
 ## Change rhythm
 
