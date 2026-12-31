@@ -1,19 +1,12 @@
 ---
 name: new-project-memory-bootstrap
-description: Initialize the Agent Project Playbook, bounded project documents, local Skills, and optional quiet projectmem when the user explicitly starts a new project or asks for meminit, AGENTS, BLUEPRINT, ARCHITECTURE, CURRENT_HANDOFF, or Docs Lint setup.
+description: Preview project setup on explicit startup, on a request for Playbook or meminit, or when implementation lacks a project skeleton. Skip idea discussion and respect custom project systems.
 ---
 
 # New Project Memory Bootstrap
 
-1. Do not initialize while the user is only exploring an idea.
-2. Inspect the selected project for an existing `AGENTS.md` or equivalent document system.
-3. Use `simple` unless current evidence shows a real runtime, shared state, real users, credentials, or external writes; then recommend `production`.
-4. Run `meminit <project-path> <project-name>` as a dry-run; do not make the user remember this command.
-5. Explain existing-file conflicts instead of installing a second rules system.
-6. If the user's original request already explicitly authorizes installation and the dry-run has no conflict, apply without asking again. Otherwise ask once before `--apply`.
-7. Activate the generated blueprint, architecture, handoff, and project map from current evidence.
-8. Run the installed Docs Lint before the first substantial handoff.
-
-The standard command installs Playbook Core without external dependencies. Add `--with-projectmem` only when the user explicitly wants the optional cold-memory adapter and `pjm` is available. The adapter keeps watcher, Git hooks, history backfill, global inheritance, and MCP setup off.
-
-Never import another project's memory, overwrite existing project files, or invent project facts.
+1. Resolve the selected root, name and language from current evidence. Check for existing rules or an equivalent system before planning an install. Never install a second system.
+2. Preview `meminit <project-path> <project-name>`. If the command is unavailable, use `bin/meminit` from a verified Playbook checkout. Report any broken link separately. Keep working on independent tasks without changing user settings.
+3. Default to simple. Recommend `--production` for a live runtime, real users, shared state, credentials or external writes. Add `--with-projectmem` only on explicit request with `pjm` available. It leaves MCP configuration, watchers, hooks, history backfill, global inheritance and automatic capture off.
+4. Apply only with explicit installation authorization and a conflict-free preview. Reuse existing authorization for the same scope. Preserve custom files and existing MCP settings.
+5. Base project documents and the map on current evidence. Run installed Docs Lint before the first substantial handoff. Never import another project's memory or invent facts.

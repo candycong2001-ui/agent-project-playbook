@@ -9,7 +9,7 @@ description: Bootstrap the Agent Project Playbook into a user-selected project w
 
 1. Confirm the target project root, project name, and document locale (`en` or `zh-CN`).
 2. Use the `simple` profile unless current repository evidence shows a live runtime, shared state, real users, credentials, or external writes; then recommend `production`.
-3. Run `bin/meminit <path> <name>` from this repository. Add `--production` only for the production profile, or `--with-projectmem` only when the optional cold-memory adapter is explicitly wanted.
+3. Run `bin/meminit <path> <name>` from this repository. This works even if a user-level link is missing. Do not change the user installation to run a preview. Add `--production` only for the production profile, or `--with-projectmem` only when the optional cold-memory adapter is explicitly wanted.
 4. Review the dry-run report; do not make the user remember the command.
 5. If the target already has Playbook files, run the same command with `--upgrade`; apply the plan only when it has no blocked managed files.
 6. If the original request explicitly authorizes installation and the dry-run has no conflict, apply without another confirmation. Otherwise ask once before `--apply`.

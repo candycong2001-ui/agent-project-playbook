@@ -19,8 +19,8 @@
 - Use `project-lifecycle` for ambiguous ideas, project startup, substantial features, or work that needs a deliverable and vertical slice.
 - Use `multi-agent-routing` only when at least two independent tasks would materially benefit from delegation.
 - Use `project-docs` for substantial implementation, authorized handoff, scope or architecture changes, and documentation drift.
-- If `project-memory` is installed, use it only for explicit history, prior decisions, repeated failures, or known fragile paths.
-- If `production-release-gate` is installed, use it when current evidence shows a live runtime, shared state, real users, or external writes.
+- If `project-memory` is installed, use it only for requested history that current evidence cannot resolve. An MCP connection is optional.
+- If `production-release-gate` is installed, use it for requested releases or work affecting live systems, shared state, real users, or external writes. Skip isolated checks.
 - Load only the relevant Skill; project-specific Skills and current repository evidence override generic guidance.
 
 ## Project rhythm

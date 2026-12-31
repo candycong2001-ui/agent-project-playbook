@@ -97,6 +97,19 @@ python3 scripts/activate_user_entry.py --playbook-root "$PWD"
 
 增加 `--with-reference-scout` 可安装一次[轻量参考调研 Skill](skills/reference-first-project-scout/SKILL.md)，并只向现有全局规则补一条触发说明。它在选型未定时自动参与，不要求每次启动项目都做研究；不读取其他项目记忆，也不复制进各项目。已有规则在补充前保留备份。
 
+### 搬迁后检查用户入口
+
+先在新的稳定 checkout 里预览。只有原来安装了 Scout 才需要下面的 Scout 选项。检查 MCP 路径是独立的可选步骤，需要 Python 3.11 或更高版本。
+
+```bash
+python3 scripts/activate_user_entry.py --with-reference-scout --repair-broken-links
+python3.11 scripts/check_mcp_paths.py "$HOME/.codex/config.toml"
+```
+
+预览列出将保留、安装或修复的链接。确认目标后给第一条命令加 `--apply`。仅修复目标已不存在且路径末尾符合 Playbook 布局的链接。已有的普通命令文件和其他有效链接会阻止操作。已有 Bootstrap 文件即使与模板不同也会保留，需手动合并。新建全局规则时仅为已安装或本次选装的 Scout 写入路由。
+
+MCP 检查只看启用项的绝对命令路径、工作目录及本地插件市场源目录。输出列出缺失项的名称和字段，退出码 0 表示未发现缺失，1 表示路径缺失，2 表示无法检查。它不检查相对路径、PATH、插件内部命令、远端服务或认证，不改配置。缓存中的插件可能仍可使用。
+
 ## 深入阅读
 
 - [完整协作协议](docs/PROTOCOL.zh-CN.md)

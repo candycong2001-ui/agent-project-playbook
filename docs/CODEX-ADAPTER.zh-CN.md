@@ -176,12 +176,16 @@ codex exec --ignore-user-config --strict-config \
 
 ## 9. 用户级项目启动入口
 
-稳定 checkout 可以通过 `scripts/activate_user_entry.py` 把 `~/.local/bin/meminit` 指向本仓库的统一入口，并从 `adapters/codex/new-project-memory-bootstrap/SKILL.md` 更新用户级 Bootstrap Skill。激活默认 dry-run，必须显式增加 `--apply`。
+稳定 checkout 可以通过 `scripts/activate_user_entry.py` 把 `~/.local/bin/meminit` 指向本仓库的统一入口，并从 `adapters/codex/new-project-memory-bootstrap/SKILL.md` 安装缺失的用户级 Bootstrap Skill。已有文件保留，差异由用户审阅。激活默认 dry-run，必须显式增加 `--apply`。
 
 增加 `--with-global-agents` 时，仅在全局 `AGENTS.md` 缺失时安装规范模板；已有个人规则保持不变，其他模板变更需人工合并。详细生命周期、编排和生产规则继续留在项目 Skills，不复制回全局上下文。
 
 增加 `--with-reference-scout` 时，将仓库中的通用 Scout 目录链接到用户级 Skills，并备份后只向现有全局规则补充一条选型触发条件。不向业务项目复制正文，不默认调研已确定方案。未选择安装全局规则且该文件缺失时，仅安装 Skill，由其描述参与按需发现。
 
-这个入口只在用户明确启动项目时工作，不因进入目录自动初始化。它默认只安装零外部依赖的 `simple` Playbook Core；当前证据确认生产运行面时使用 `--production`，用户明确需要冷记忆且本机已有 `pjm` 时使用 `--with-projectmem`。
+迁移 checkout 时，用 `--repair-broken-links` 预览失效的 `bin/meminit` 和选装的 `skills/reference-first-project-scout` 链接，加 `--apply` 才替换。其他有效链接、同名普通命令文件和冲突的 Skill 目录都需要单独处理。默认新建的全局规则跳过未安装的 Scout。既有个人规则只按选项补充缺失的触发说明。
+
+可选脚本 `scripts/check_mcp_paths.py` 只检查指定 TOML 中的本地绝对路径。它不会启动服务器或修改配置。路径存在、工具在本轮可见和真实请求成功需分别验证。检查边界与退出码见 README。
+
+这个入口在明确启动项目或实质性开发缺少项目骨架时检查结构，不因进入目录自动初始化。它默认只安装零外部依赖的 `simple` Playbook Core；当前证据确认生产运行面时使用 `--production`，用户明确需要冷记忆且本机已有 `pjm` 时使用 `--with-projectmem`。
 
 配置字段依据 [Codex Subagents 文档](https://learn.chatgpt.com/docs/agent-configuration/subagents.md)。
